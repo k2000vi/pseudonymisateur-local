@@ -1,0 +1,92 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pseudonymisateur"
+version = "1.4.0"
+description = "Application locale de pseudonymisation multi-formats avant usage d'IA externe"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
+authors = [
+    { name = "k2000vi" },
+]
+dependencies = [
+    "python-fasthtml>=0.12",
+    "uvicorn>=0.30",
+    "pydantic>=2.7",
+    "cryptography>=42.0",
+    "pdfplumber>=0.11",
+    "python-docx>=1.1",
+    "openpyxl>=3.1",
+    "odfpy>=1.4.1",
+]
+
+[project.optional-dependencies]
+ocr = [
+    "pypdfium2>=4.30",
+    "rapidocr>=3.0",
+    "onnxruntime>=1.18",
+]
+desktop = [
+    "briefcase>=0.3.20",
+]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+    "ruff>=0.6",
+]
+
+[project.urls]
+Repository = "https://github.com/k2000vi/pseudonymisateur-local"
+
+[project.scripts]
+pseudonymisateur = "pseudonymisateur.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pseudonymisateur"]
+
+[tool.briefcase]
+project_name = "pseudonymisateur-local"
+bundle = "io.github.k2000vi"
+version = "1.4.0"
+url = "https://github.com/k2000vi/pseudonymisateur-local"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
+author = "k2000vi"
+author_email = "k2000vi@users.noreply.github.com"
+
+[tool.briefcase.app.pseudonymisateur]
+formal_name = "Pseudonymisateur Local"
+description = "Sas de securite local pour pseudonymiser vos documents avant une IA externe"
+long_description = "Application bureautique 100 % hors internet permettant de pseudonymiser et restaurer des documents PDF (texte et scannes), Word, Excel, LibreOffice et CSV avant usage d'une IA externe."
+icon = "assets/icones/pseudonymisateur"
+sources = ["src/pseudonymisateur"]
+# Briefcase hérite automatiquement de [project].dependencies ; on ajoute ici l'OCR hors-ligne.
+requires = [
+    "pypdfium2>=4.30",
+    "rapidocr>=3.0",
+    "onnxruntime>=1.18",
+]
+# odfpy (pur Python) ne publie qu'une archive source sur PyPI : autoriser sa construction locale.
+requirement_installer_args = ["--no-binary", "odfpy"]
+
+[tool.briefcase.app.pseudonymisateur.windows]
+# Application sans fenêtre console noire (pythonw.exe) : bascule automatiquement en mode Desktop.
+console_app = false
+requires = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

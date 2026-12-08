@@ -1,0 +1,24 @@
+services:
+  pseudonymisateur:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pseudonymisateur-local
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      PSEUDO_HOST: "0.0.0.0"
+      PSEUDO_PORT: "8000"
+      PSEUDO_TAILLE_MAX_UPLOAD_MO: "25"
+      PSEUDO_TTL_JOB_OCR: "900"
+      PSEUDO_OCR_MAX_PAGES: "150"
+      PSEUDO_OCR_MAX_LOT_MO: "100"
+      PSEUDO_OCR_WORKERS: "2"
+    read_only: true
+    tmpfs:
+      - /tmp:size=256M,noexec,nosuid
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
